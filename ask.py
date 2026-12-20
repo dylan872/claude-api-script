@@ -1,5 +1,6 @@
 import sys
 import anthropic
+from inputs import file_to_block
 
 MODELS = {
           'opus':"claude-opus-5-5",
@@ -15,7 +16,9 @@ SEARCH_TOOL = {
 
 client=anthropic.Anthropic()# automatically read the APi key set in setx terminal
 
-def ask(prompt,model="haiku",search = False):
+def ask(prompt,model="haiku",search = False,files=None):
+    content=[file_to_block(f) for f in (files or [])]
+    content.append({"type":"text","text":prompt})
     kwargs = {}
     if search:
         kwargs["tools"] = [SEARCH_TOOL]
@@ -25,7 +28,7 @@ def ask(prompt,model="haiku",search = False):
         messages=[
                     {
                         "role":'user',
-                         "content":prompt
+                         "content":content
                     }
                  ],
         **kwargs
